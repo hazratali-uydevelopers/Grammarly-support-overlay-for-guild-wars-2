@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grammarly support</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      textarea {
+        background-color: rgba(0, 0, 0, 0.5);
+        border-radius: 3px;
+        color: rgba(255, 255, 255, 0.7);
+        border: none;
+        resize: none;
+        width: 380px;
+        height: 100px;
+        padding: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+      }
+      textarea:focus {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <textarea id="myTextarea"></textarea>
+
+    <script>
+      const { exec } = require('child_process');
+      const path = require('path');
+
+      document
+        .getElementById('myTextarea')
+        .addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            event.preventDefault(); // Prevent default Enter key behavior
+            copyToClipboard(); // Call the function
+          }
+        });
+
+      function copyToClipboard() {
+        var textarea = document.getElementById('myTextarea');
+        textarea.select();
+        document.execCommand('copy');
+        textarea.value = '';
+        const ahkScriptPath = path.join(__dirname, 'send.ahk');
+        exec(
+          `"C:\\Program Files\\AutoHotkey\\AutoHotkey.exe" "${ahkScriptPath}"`,
+          (error, stdout, stderr) => {
+            if (error) {
+              console.error(`Error: ${error.message}`);
+              return;
+            }
+            if (stderr) {
+              console.error(`stderr: ${stderr}`);
+              return;
+            }
+            console.log(`AHK script executed: ${stdout}`);
+          }
+        );
+      }
+    </script>
+  </body>
+</html>
